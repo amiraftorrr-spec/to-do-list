@@ -411,34 +411,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
             (lastSeenVersion && lastSeenVersion !== CURRENT_APP_VERSION) ||
             (!lastSeenVersion && hasLegacyData);
 
-          let remoteVersion: string | null = null;
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 2500);
-
-          try {
-            const res = await fetch('https://tedlist.vercel.app/version.json?t=' + Date.now(), {
-              signal: controller.signal,
-            }).catch(() => null);
-            if (res && res.ok) {
-              const data = await res.json();
-              remoteVersion = data?.version;
-            }
-          } catch {
-            // fallback
-          } finally {
-            clearTimeout(timer);
-          }
-
-          const hasRemoteUpdate = remoteVersion && isNewerVersion(remoteVersion, CURRENT_APP_VERSION);
-          if (hasRemoteUpdate) {
-            setAvailableUpdateVersion(remoteVersion);
-          }
-
-          if (hasRemoteUpdate && dismissedUpdate !== remoteVersion) {
-            setTimeout(() => {
-              setIsReleaseNotesOpen(true);
-            }, 700);
-          } else if (isLegacyOrPreviousUser && dismissedUpdate !== CURRENT_APP_VERSION) {
+          if (isLegacyOrPreviousUser && dismissedUpdate !== CURRENT_APP_VERSION) {
             setTimeout(() => {
               setIsReleaseNotesOpen(true);
             }, 700);
@@ -481,14 +454,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
   const completeTutorial = useCallback(() => {
     setIsTutorialOpen(false);
     safeSetItem('tedlist_tutorial_seen_v1', 'true');
-    const pwaPrompted = safeGetItem('tedlist_pwa_prompted');
-    // Only open APK download prompt on web browsers, not inside native app or installed PWA
-    if (!pwaPrompted && !isAppInstalledOrNative()) {
-      setTimeout(() => {
-        setIsPwaPromptOpen(true);
-      }, 400);
-    }
-  }, [safeSetItem, safeGetItem]);
+  }, [safeSetItem]);
 
   const dismissPwaPrompt = useCallback(() => {
     setIsPwaPromptOpen(false);
@@ -496,14 +462,6 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
   }, [safeSetItem]);
 
   const installPwa = useCallback(() => {
-    if (typeof window !== 'undefined') {
-      const link = document.createElement('a');
-      link.href = '/tedlist.apk';
-      link.download = 'tedlist.apk';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    }
     dismissPwaPrompt();
   }, [dismissPwaPrompt]);
 
