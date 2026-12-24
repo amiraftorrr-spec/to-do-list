@@ -53,6 +53,47 @@ public class FontBitmapHelper {
         return sb.toString();
     }
 
+    public static String getTodayPersianDate() {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        int gy = cal.get(java.util.Calendar.YEAR);
+        int gm = cal.get(java.util.Calendar.MONTH) + 1;
+        int gd = cal.get(java.util.Calendar.DAY_OF_MONTH);
+        int dow = cal.get(java.util.Calendar.DAY_OF_WEEK);
+
+        String[] weekdays = {
+            "",
+            "یکشنبه",
+            "دوشنبه",
+            "سه‌شنبه",
+            "چهارشنبه",
+            "پنج‌شنبه",
+            "جمعه",
+            "شنبه"
+        };
+        String weekday = (dow >= 1 && dow <= 7) ? weekdays[dow] : "";
+
+        int[] g_d_m = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+        int gy2 = (gm > 2) ? (gy + 1) : gy;
+        int days = 355666 + (365 * gy) + ((gy2 + 3) / 4) - ((gy2 + 99) / 100) + ((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+        int jy = -1595 + (33 * (days / 12053));
+        days %= 12053;
+        jy += 4 * (days / 1461);
+        days %= 1461;
+        if (days > 365) {
+            jy += (days - 1) / 365;
+            days = (days - 1) % 365;
+        }
+        int jm = (days < 186) ? 1 + (days / 31) : 7 + ((days - 186) / 30);
+        int jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+
+        String[] months = {
+            "", "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+            "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+        };
+        String monthName = (jm >= 1 && jm <= 12) ? months[jm] : "";
+        return toPersianDigits(weekday + " " + jd + " " + monthName);
+    }
+
     public static Bitmap renderText(
             Context context,
             String text,

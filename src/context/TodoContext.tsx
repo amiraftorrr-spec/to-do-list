@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { Task, Category, Priority, ViewMode, FilterState, WeeklyScore, Language, Recurrence } from '@/types/todo';
+import { Task, Category, Priority, ViewMode, FilterState, WeeklyScore, Language, Recurrence, Note, NoteColor } from '@/types/todo';
 import { triggerHaptic } from '@/lib/haptics';
 import {
   loadTasksFromStorage,
@@ -26,6 +26,8 @@ import { syncNativeWidget } from '@/lib/widget-bridge';
 import {
   scheduleNightlyReminder,
   scheduleTomorrowPreviewReminder,
+  scheduleTaskReminders,
+  snoozeTaskReminder,
 } from '@/lib/notifications';
 import { CURRENT_APP_VERSION, isNewerVersion } from '@/constants/version';
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -80,6 +82,13 @@ interface TodoContextType {
   deleteTask: (id: string) => void;
   toggleTask: (id: string) => void;
   rescheduleTask: (id: string, newDate: string) => void;
+
+  // Notes actions
+  notes: Note[];
+  addNote: (data: { title: string; content: string; color?: NoteColor; pinned?: boolean }) => Note;
+  updateNote: (id: string, updates: Partial<Note>) => void;
+  deleteNote: (id: string) => void;
+  togglePinNote: (id: string) => void;
 
   // Subtasks
   addSubtask: (taskId: string, title: string) => void;
@@ -145,6 +154,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
   const [currentWeekRange, setCurrentWeekRange] = useState({ start: '', end: '' });
 
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [weeklyReviews, setWeeklyReviews] = useState<WeeklyScore[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('today');
   const [searchQuery, setSearchQuery] = useState('');
@@ -217,7 +227,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       try {
         const metaThemeColor = document.querySelector('meta[name="theme-color"]');
         if (metaThemeColor) {
-          metaThemeColor.setAttribute('content', newTheme === 'dark' ? '#090d16' : '#f8fafc');
+          metaThemeColor.setAttribute('content', newTheme === 'dark' ? '#171724' : '#F8F8FC');
         }
       } catch {
         // ignore
@@ -373,6 +383,19 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
 
       const reviews = loadWeeklyReviewsFromStorage();
       setWeeklyReviews(reviews);
+
+      // Load Notes from localStorage
+      try {
+        const rawNotes = safeGetItem('tedlist_notes_v1');
+        if (rawNotes) {
+          const parsedNotes = JSON.parse(rawNotes);
+          if (Array.isArray(parsedNotes)) {
+            setNotes(parsedNotes);
+          }
+        }
+      } catch {
+        // ignore invalid notes JSON
+      }
 
       // Saturday Review popup: If today is Saturday and user logged tasks during the week, show review modal
       if (isSat) {
@@ -804,20 +827,43 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       const curTomorrow = tomorrowStr || getTomorrowString();
       const tomorrowTasks = tasks.filter((t) => t.dueDate === curTomorrow && !t.completed);
       scheduleTomorrowPreviewReminder(tomorrowTasks).catch(() => {});
+
+      // 4. Schedule exact per-task reminders for any incomplete task with dueTime
+      scheduleTaskReminders(tasks, lang).catch(() => {});
     } catch {
       // Graceful fallback
     }
-  }, [tasks, todayStr, tomorrowStr, isMounted]);
+  }, [tasks, todayStr, tomorrowStr, lang, isMounted]);
 
-  // Listen for Notification Action Buttons (e.g. Complete All)
+  // Listen for Notification Action Buttons (Complete All, Complete Task, Snooze 10m)
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     let sub: any;
     try {
       LocalNotifications.addListener('localNotificationActionPerformed', (notificationAction) => {
+        const extra = notificationAction.notification?.extra as
+          | { taskId?: string; taskTitle?: string }
+          | undefined;
+
         if (notificationAction.actionId === 'COMPLETE_ALL') {
           completeAllTodayTasks();
+        } else if (notificationAction.actionId === 'COMPLETE_TASK' && extra?.taskId) {
+          const targetId = extra.taskId;
+          updateTasks((prev) =>
+            prev.map((t) =>
+              t.id === targetId && !t.completed
+                ? {
+                    ...t,
+                    completed: true,
+                    completedAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                  }
+                : t
+            )
+          );
+        } else if (notificationAction.actionId === 'SNOOZE_10M' && extra?.taskId) {
+          snoozeTaskReminder(extra.taskId, extra.taskTitle || '', lang).catch(() => {});
         }
       }).then((s) => {
         sub = s;
@@ -833,7 +879,65 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
         // ignore
       }
     };
-  }, [completeAllTodayTasks]);
+  }, [completeAllTodayTasks, updateTasks, lang]);
+
+  const updateNotes = useCallback(
+    (updater: (prev: Note[]) => Note[]) => {
+      setNotes((prev) => {
+        const next = updater(prev);
+        safeSetItem('tedlist_notes_v1', JSON.stringify(next));
+        return next;
+      });
+    },
+    [safeSetItem]
+  );
+
+  const addNote = useCallback(
+    (data: { title: string; content: string; color?: NoteColor; pinned?: boolean }): Note => {
+      const now = new Date().toISOString();
+      const newNote: Note = {
+        id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `note_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        title: data.title,
+        content: data.content,
+        color: data.color || 'default',
+        pinned: Boolean(data.pinned),
+        createdAt: now,
+        updatedAt: now,
+      };
+      updateNotes((prev) => [newNote, ...prev]);
+      return newNote;
+    },
+    [updateNotes]
+  );
+
+  const updateNote = useCallback(
+    (id: string, updates: Partial<Note>) => {
+      const now = new Date().toISOString();
+      updateNotes((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, ...updates, updatedAt: now } : n))
+      );
+    },
+    [updateNotes]
+  );
+
+  const deleteNote = useCallback(
+    (id: string) => {
+      triggerHaptic('medium');
+      updateNotes((prev) => prev.filter((n) => n.id !== id));
+    },
+    [updateNotes]
+  );
+
+  const togglePinNote = useCallback(
+    (id: string) => {
+      triggerHaptic('light');
+      const now = new Date().toISOString();
+      updateNotes((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, pinned: !n.pinned, updatedAt: now } : n))
+      );
+    },
+    [updateNotes]
+  );
 
   return (
     <TodoContext.Provider
@@ -853,6 +957,11 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
         t,
         dir,
         tasks,
+        notes,
+        addNote,
+        updateNote,
+        deleteNote,
+        togglePinNote,
         viewMode,
         setViewMode,
         filter,

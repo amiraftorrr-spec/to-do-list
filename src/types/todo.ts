@@ -46,7 +46,19 @@ export interface WeeklyScore {
   reviewedAt: string;
 }
 
-export type ViewMode = 'today' | 'upcoming' | 'review' | 'all' | 'completed';
+export type NoteColor = 'default' | 'amber' | 'sky' | 'emerald' | 'rose' | 'violet';
+
+export interface Note {
+  id: string;
+  title: string;
+  content: string;
+  color?: NoteColor;
+  pinned?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ViewMode = 'today' | 'upcoming' | 'review' | 'notes' | 'all' | 'completed';
 
 export interface FilterState {
   category?: Category | 'All';

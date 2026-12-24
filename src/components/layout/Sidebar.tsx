@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useTodo } from '@/context/TodoContext';
-import { ViewMode, Category } from '@/types/todo';
-import { isAppInstalledOrNative } from '@/lib/platform';
+import { Category, ViewMode } from '@/types/todo';
 import { CURRENT_APP_VERSION } from '@/constants/version';
 import {
   Sun,
@@ -13,42 +12,35 @@ import {
   FolderDot,
   Plus,
   HelpCircle,
-  Smartphone,
-  Sparkles,
+  StickyNote,
+  Database,
+  Award,
 } from 'lucide-react';
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
-  const [isInstalledOrNative, setIsInstalledOrNative] = useState(() => isAppInstalledOrNative());
-
-  useEffect(() => {
-    setIsInstalledOrNative(isAppInstalledOrNative());
-  }, []);
-
   const {
     todayStr,
     tasks,
+    notes,
     viewMode,
     setViewMode,
     selectedCategory,
     setSelectedCategory,
     openCreateModal,
     openTutorial,
-    openPwaPrompt,
     openReleaseNotes,
-    availableUpdateVersion,
-    isNative,
+    setIsBackupModalOpen,
+    setIsSaturdayReviewModalOpen,
     t,
-    lang,
   } = useTodo();
 
-  // Counts
   const todayTasksCount = todayStr
-    ? tasks.filter((t) => t.dueDate === todayStr && !t.completed).length
+    ? tasks.filter((item) => item.dueDate === todayStr && !item.completed).length
     : 0;
   const upcomingTasksCount = todayStr
-    ? tasks.filter((t) => t.dueDate > todayStr && !t.completed).length
+    ? tasks.filter((item) => item.dueDate > todayStr && !item.completed).length
     : 0;
-  const completedCount = tasks.filter((t) => t.completed).length;
+  const completedCount = tasks.filter((item) => item.completed).length;
 
   const categories: { key: Category; label: string }[] = [
     { key: 'General', label: t.catGeneral },
@@ -59,142 +51,138 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     { key: 'Health', label: t.catHealth },
   ];
 
+  const navItems: {
+    id: ViewMode;
+    label: string;
+    icon: React.ReactNode;
+    count?: number;
+  }[] = [
+    {
+      id: 'today',
+      label: t.today,
+      icon: <Sun className="w-4 h-4" style={{ color: 'var(--fp-warning)' }} />,
+      count: todayTasksCount,
+    },
+    {
+      id: 'upcoming',
+      label: t.planner,
+      icon: <CalendarDays className="w-4 h-4" style={{ color: 'var(--fp-primary)' }} />,
+      count: upcomingTasksCount,
+    },
+    {
+      id: 'notes',
+      label: t.notes,
+      icon: <StickyNote className="w-4 h-4" style={{ color: 'var(--fp-pink)' }} />,
+      count: notes.length,
+    },
+    {
+      id: 'all',
+      label: t.allTasks,
+      icon: <Layers className="w-4 h-4" style={{ color: 'var(--fp-text-muted)' }} />,
+      count: tasks.length,
+    },
+    {
+      id: 'completed',
+      label: t.completedLog,
+      icon: <CheckCircle2 className="w-4 h-4" style={{ color: 'var(--fp-success)' }} />,
+      count: completedCount,
+    },
+  ];
+
   return (
-    <aside className="w-full md:w-64 border-r border-[var(--color-border)] bg-[var(--color-card)] flex flex-col justify-between shrink-0">
-      <div className="p-4 space-y-6">
-        {/* Logo / Brand Header */}
-        <div className="flex items-center justify-between px-2 pt-1">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-md shadow-indigo-950/40 border border-slate-700/30">
-              <img
-                src="/icon-192.png"
-                alt="tedlist"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div>
-              <h1 className="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100">
-                {t.appName}
-              </h1>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                {t.appSubtitle}
-              </p>
-            </div>
+    <aside className="w-full md:w-64 border-e border-[var(--fp-border)] bg-[var(--fp-surface)] flex flex-col justify-between shrink-0 transition-colors">
+      <div className="p-4 space-y-5">
+        {/* Brand Header */}
+        <div className="flex items-center gap-2.5 px-1.5 pt-1">
+          <div className="w-9 h-9 rounded-[12px] overflow-hidden shrink-0 border border-[var(--fp-border)]">
+            <img
+              src="/icon-192.png"
+              alt="tedlist"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="min-w-0">
+            <h1 className="font-bold text-sm tracking-tight text-[var(--fp-text-primary)] truncate">
+              {t.appName}
+            </h1>
+            <p className="text-[11px] text-[var(--fp-text-muted)] truncate">
+              {t.appSubtitle}
+            </p>
           </div>
         </div>
 
         {/* Quick Add Button */}
         <button
+          type="button"
           onClick={() => {
             openCreateModal();
             onClose?.();
           }}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-all shadow-sm shadow-indigo-600/30 cursor-pointer active:scale-[0.98]"
+          className="fp-btn-primary w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span>{t.newTask}</span>
-          <span className="ml-auto text-[11px] opacity-75 font-mono">
+          <span className="flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            <span>{t.newTask}</span>
+          </span>
+          <span className="text-[10px] opacity-75 font-mono px-1.5 py-0.5 rounded bg-black/10">
             {t.quickAddKey}
           </span>
         </button>
 
-        {/* Primary Views */}
-        <nav className="space-y-0.5">
-          <p className="px-2 text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
+        {/* Primary Navigation */}
+        <nav className="space-y-1">
+          <p className="px-2 text-[10px] font-semibold text-[var(--fp-text-muted)] uppercase tracking-wider mb-1.5">
             {t.rhythm}
           </p>
 
-          <button
-            onClick={() => {
-              setViewMode('today');
-              onClose?.();
-            }}
-            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-              viewMode === 'today'
-                ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <Sun className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-              <span>{t.today}</span>
-            </div>
-            {todayTasksCount > 0 && (
-              <span className="text-xs font-mono text-slate-400">
-                {todayTasksCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => {
-              setViewMode('upcoming');
-              onClose?.();
-            }}
-            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-              viewMode === 'upcoming'
-                ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <CalendarDays className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
-              <span>{t.planner}</span>
-            </div>
-            {upcomingTasksCount > 0 && (
-              <span className="text-xs font-mono text-slate-400">
-                {upcomingTasksCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => {
-              setViewMode('all');
-              onClose?.();
-            }}
-            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-              viewMode === 'all'
-                ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <Layers className="w-4 h-4 text-slate-400" />
-              <span>{t.allTasks}</span>
-            </div>
-            <span className="text-xs font-mono text-slate-400">{tasks.length}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setViewMode('completed');
-              onClose?.();
-            }}
-            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-              viewMode === 'completed'
-                ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
-              <span>{t.completedLog}</span>
-            </div>
-            <span className="text-xs font-mono text-slate-400">{completedCount}</span>
-          </button>
+          {navItems.map((item) => {
+            const active = viewMode === item.id;
+            return (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => {
+                  setViewMode(item.id);
+                  onClose?.();
+                }}
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs transition-colors cursor-pointer"
+                style={
+                  active
+                    ? {
+                        backgroundColor: 'var(--fp-selected)',
+                        color: 'var(--fp-primary)',
+                        fontWeight: 600,
+                      }
+                    : {
+                        color: 'var(--fp-text-secondary)',
+                      }
+                }
+              >
+                <span className="flex items-center gap-2.5">
+                  {item.icon}
+                  <span>{item.label}</span>
+                </span>
+                {typeof item.count === 'number' && item.count > 0 && (
+                  <span className="text-[11px] font-mono text-[var(--fp-text-muted)]">
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Categories / Tags Filter */}
+        {/* Categories / Spaces */}
         <div className="space-y-1">
           <div className="flex items-center justify-between px-2">
-            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <p className="text-[10px] font-semibold text-[var(--fp-text-muted)] uppercase tracking-wider">
               {t.spaces}
             </p>
             {selectedCategory !== 'All' && (
               <button
+                type="button"
                 onClick={() => setSelectedCategory('All')}
-                className="text-[10px] text-slate-500 hover:text-slate-900 dark:hover:text-slate-200 cursor-pointer"
+                className="text-[10px] text-[var(--fp-primary)] hover:underline cursor-pointer"
               >
                 {t.allFilter}
               </button>
@@ -203,40 +191,64 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
 
           <div className="space-y-0.5">
             <button
+              type="button"
               onClick={() => {
                 setSelectedCategory('All');
                 onClose?.();
               }}
-              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs cursor-pointer transition-colors ${
+              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[10px] text-xs cursor-pointer transition-colors"
+              style={
                 selectedCategory === 'All'
-                  ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-medium'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/40'
-              }`}
+                  ? {
+                      backgroundColor: 'var(--fp-selected)',
+                      color: 'var(--fp-primary)',
+                      fontWeight: 600,
+                    }
+                  : {
+                      color: 'var(--fp-text-secondary)',
+                    }
+              }
             >
-              <FolderDot className="w-3.5 h-3.5 text-slate-400" />
+              <FolderDot className="w-3.5 h-3.5" />
               <span>{t.allSpaces}</span>
             </button>
 
             {categories.map((cat) => {
-              const count = tasks.filter((t) => t.category === cat.key && !t.completed).length;
+              const count = tasks.filter((item) => item.category === cat.key && !item.completed).length;
+              const isSelected = selectedCategory === cat.key;
               return (
                 <button
+                  type="button"
                   key={cat.key}
                   onClick={() => {
                     setSelectedCategory(cat.key);
                     onClose?.();
                   }}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs cursor-pointer transition-colors ${
-                    selectedCategory === cat.key
-                      ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-medium'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/40'
-                  }`}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs cursor-pointer transition-colors"
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: 'var(--fp-pink)',
+                          color: 'var(--fp-pink-fg)',
+                          fontWeight: 600,
+                        }
+                      : {
+                          color: 'var(--fp-text-secondary)',
+                        }
+                  }
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600" />
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{
+                        backgroundColor: isSelected ? 'var(--fp-pink-fg)' : 'var(--fp-border)',
+                      }}
+                    />
                     <span>{cat.label}</span>
-                  </div>
-                  {count > 0 && <span className="text-[10px] font-mono text-slate-400">{count}</span>}
+                  </span>
+                  {count > 0 && (
+                    <span className="text-[10px] font-mono opacity-75">{count}</span>
+                  )}
                 </button>
               );
             })}
@@ -244,63 +256,64 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         </div>
       </div>
 
-      {/* Bottom Footer Section */}
+      {/* Footer Actions */}
       <div
-        className="p-3 border-t border-[var(--color-border)] space-y-1"
+        className="p-3 border-t border-[var(--fp-divider)] space-y-1"
         style={{
           paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 1rem)',
         }}
       >
-        {/* When an update is available */}
-        {availableUpdateVersion && (
-          <button
-            onClick={() => {
-              openReleaseNotes();
-              onClose?.();
-            }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-medium transition-all cursor-pointer shadow-xs active:scale-[0.98]"
-          >
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0 animate-pulse" />
-              <span>{lang === 'fa' ? 'نصب نسخه جدید' : 'Install Update'}</span>
-            </div>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-              v{availableUpdateVersion}
-            </span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setIsSaturdayReviewModalOpen(true);
+            onClose?.();
+          }}
+          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] text-xs text-[var(--fp-text-secondary)] hover:bg-[var(--fp-surface-subtle)] transition-colors cursor-pointer"
+        >
+          <Award className="w-3.5 h-3.5" style={{ color: 'var(--fp-peach-fg)' }} />
+          <span>{t.saturdayReview}</span>
+        </button>
 
         <button
+          type="button"
+          onClick={() => {
+            setIsBackupModalOpen(true);
+            onClose?.();
+          }}
+          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] text-xs text-[var(--fp-text-secondary)] hover:bg-[var(--fp-surface-subtle)] transition-colors cursor-pointer"
+        >
+          <Database className="w-3.5 h-3.5 text-[var(--fp-text-muted)]" />
+          <span>{t.localBackup}</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => {
             openTutorial();
             onClose?.();
           }}
-          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] text-xs text-[var(--fp-text-secondary)] hover:bg-[var(--fp-surface-subtle)] transition-colors cursor-pointer"
         >
-          <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
+          <HelpCircle className="w-3.5 h-3.5 text-[var(--fp-text-muted)]" />
           <span>{t.tutorialTitle}</span>
         </button>
 
-        <div className="px-2 pt-1.5 flex flex-col gap-1 text-[10px] text-slate-400 dark:text-slate-500">
-          <div className="flex items-center justify-between">
-            <p className="leading-tight">
-              {t.localPrivacyNote}
-            </p>
+        <div className="px-2 pt-2 flex flex-col gap-1 text-[10px] text-[var(--fp-text-muted)]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="leading-tight">{t.localPrivacyNote}</p>
             <button
+              type="button"
               onClick={() => {
                 openReleaseNotes();
                 onClose?.();
               }}
-              className="font-mono font-medium shrink-0 ps-2 hover:text-indigo-400 transition-colors cursor-pointer flex items-center gap-1"
-              title="مشاهده نسخه و تغییرات"
+              className="font-mono font-semibold shrink-0 hover:text-[var(--fp-primary)] transition-colors cursor-pointer"
             >
-              <span>v{CURRENT_APP_VERSION}</span>
-              {availableUpdateVersion && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              )}
+              v{CURRENT_APP_VERSION}
             </button>
           </div>
-          <div className="flex justify-end text-[10px] font-mono text-slate-400 dark:text-slate-500">
+          <div className="flex justify-end text-[10px] font-mono">
             <span>made by aftor</span>
           </div>
         </div>

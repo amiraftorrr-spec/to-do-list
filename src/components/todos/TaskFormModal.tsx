@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useTodo } from '@/context/TodoContext';
 import { Priority, Category, Recurrence } from '@/types/todo';
 import { getTodayString, getTomorrowString, addDays, getNextSaturday, parseDate, getLocalDateString, formatFullDate } from '@/lib/date-utils';
-import { X, Calendar, Clock, Plus, Trash2, Repeat } from 'lucide-react';
+import { X, Calendar, Clock, Plus, Trash2, Repeat, Bell } from 'lucide-react';
+import { WheelTimePicker } from '@/components/ui/WheelTimePicker';
 
 export function TaskFormModal() {
   const {
@@ -24,6 +25,7 @@ export function TaskFormModal() {
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [dueTime, setDueTime] = useState('');
+  const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [priority, setPriority] = useState<Priority>('medium');
   const [category, setCategory] = useState<Category>('General');
   const [recurrence, setRecurrence] = useState<Recurrence>('none');
@@ -38,6 +40,7 @@ export function TaskFormModal() {
       setDescription(editingTask.description || '');
       setDueDate(editingTask.dueDate);
       setDueTime(editingTask.dueTime || '');
+      setIsTimePickerOpen(false);
       setPriority(editingTask.priority);
       setCategory(editingTask.category);
       setRecurrence(editingTask.recurrence || 'none');
@@ -47,6 +50,7 @@ export function TaskFormModal() {
       setDescription('');
       setDueDate(modalDefaultDate || todayStr || '');
       setDueTime('');
+      setIsTimePickerOpen(false);
       setPriority('medium');
       setCategory('General');
       setRecurrence('none');
@@ -134,19 +138,23 @@ export function TaskFormModal() {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/45"
+      onClick={closeTaskModal}
+    >
       <div
-        className="w-full max-w-lg rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="fp-sheet w-full sm:max-w-lg rounded-t-[24px] sm:rounded-[24px] overflow-hidden flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--color-border)] bg-slate-50/50 dark:bg-slate-900/60">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--fp-divider)]">
+          <h2 className="text-sm font-bold text-[var(--fp-text-primary)]">
             {editingTask ? t.editTaskTitle : t.newTaskTitle}
           </h2>
           <button
+            type="button"
             onClick={closeTaskModal}
-            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-[10px] text-[var(--fp-text-muted)] hover:text-[var(--fp-text-primary)] hover:bg-[var(--fp-surface-subtle)] cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -251,24 +259,69 @@ export function TaskFormModal() {
                 />
               </div>
 
-              <div className="relative">
-                <Clock className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 rtl:left-auto rtl:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="time"
-                  value={dueTime}
-                  onChange={(e) => setDueTime(e.target.value)}
-                  placeholder={lang === 'fa' ? 'زمان اختیاری' : 'Optional time'}
-                  className="w-full text-xs pl-8 rtl:pl-2 rtl:pr-8 pr-2 py-1.5 rounded-lg bg-slate-100/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:bg-white dark:focus:bg-slate-950 focus:outline-hidden focus:border-indigo-500 dark:focus:border-indigo-500 dark:[color-scheme:dark] [color-scheme:light]"
-                />
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsTimePickerOpen((prev) => !prev)}
+                className={`w-full flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+                  dueTime
+                    ? 'bg-indigo-600/10 dark:bg-indigo-500/15 border-indigo-500/40 text-indigo-600 dark:text-indigo-300 font-semibold'
+                    : 'bg-slate-100/70 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 truncate">
+                  <Bell className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {dueTime
+                      ? lang === 'fa'
+                        ? `یادآور: ${dueTime.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])}`
+                        : `Reminder: ${dueTime}`
+                      : lang === 'fa'
+                        ? 'تنظیم ساعت یادآور'
+                        : 'Set Reminder Time'}
+                  </span>
+                </span>
+                <Clock className="w-3.5 h-3.5 opacity-60 shrink-0" />
+              </button>
             </div>
 
-            {dueDate && (
-              <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 mt-2 flex items-center gap-1.5">
-                <Calendar className="w-3 h-3 shrink-0 opacity-70" />
-                <span>{formatFullDate(dueDate, lang)}</span>
-              </p>
+            {isTimePickerOpen && (
+              <WheelTimePicker
+                initialTime={dueTime || '21:00'}
+                isRtl={lang === 'fa'}
+                onConfirm={(time) => {
+                  setDueTime(time);
+                  setIsTimePickerOpen(false);
+                }}
+                onClear={
+                  dueTime
+                    ? () => {
+                        setDueTime('');
+                        setIsTimePickerOpen(false);
+                      }
+                    : undefined
+                }
+                onCancel={() => setIsTimePickerOpen(false)}
+              />
             )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+              {dueDate && (
+                <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                  <Calendar className="w-3 h-3 shrink-0 opacity-70" />
+                  <span>{formatFullDate(dueDate, lang)}</span>
+                </p>
+              )}
+              {dueTime && !isTimePickerOpen && (
+                <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  <Bell className="w-3 h-3 shrink-0" />
+                  <span>
+                    {lang === 'fa'
+                      ? `اعلان یادآور در ساعت ${dueTime.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])} ارسال می‌شود`
+                      : `Notification scheduled for ${dueTime}`}
+                  </span>
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Priority */}
@@ -398,17 +451,17 @@ export function TaskFormModal() {
           </div>
 
           {/* Footer Submit Buttons */}
-          <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-[var(--fp-divider)] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={closeTaskModal}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-3.5 py-2 rounded-[12px] text-xs font-medium text-[var(--fp-text-secondary)] hover:bg-[var(--fp-surface-subtle)] cursor-pointer transition-colors"
             >
               {t.cancelBtn}
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/30 cursor-pointer active:scale-95 transition-all"
+              className="fp-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
             >
               {editingTask ? t.saveChangesBtn : t.createTaskBtn}
             </button>

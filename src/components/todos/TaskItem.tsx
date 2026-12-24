@@ -35,7 +35,9 @@ import {
   X,
 } from 'lucide-react';
 
-export function TaskItem({ task }: { task: Task }) {
+import { PriorityIndicator } from '@/components/ui/DesignSystem';
+
+export function TaskItem({ task, grouped = true }: { task: Task; grouped?: boolean }) {
   const {
     todayStr,
     tomorrowStr,
@@ -253,8 +255,10 @@ export function TaskItem({ task }: { task: Task }) {
 
   return (
     <div
-      className={`relative rounded-xl transition-all ${
-        showMenu ? 'z-40 overflow-visible' : isSwiping ? 'overflow-hidden' : 'overflow-hidden'
+      className={`relative transition-all ${
+        grouped ? '' : 'rounded-[16px]'
+      } ${
+        showMenu ? 'z-40 overflow-visible' : 'overflow-hidden'
       }`}
     >
       {/* Mobile Swipe Action Reveal Background */}
@@ -355,26 +359,44 @@ export function TaskItem({ task }: { task: Task }) {
           transform: isSwiping && swipeOffset !== 0 ? `translateX(${swipeOffset}px)` : undefined,
           transition: isSwiping ? 'none' : 'transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1)',
         }}
-        className={`group relative rounded-xl border transition-colors duration-200 ${
-          task.completed
-            ? 'bg-slate-100/40 border-slate-200/50 dark:bg-slate-900/20 dark:border-slate-800/40 opacity-70'
-            : overdue
-            ? 'bg-rose-50/30 border-rose-200 dark:bg-rose-950/20 dark:border-rose-900/40 shadow-xs'
-            : 'bg-[var(--color-card)] border-[var(--color-border)] hover:border-indigo-400/50 dark:hover:border-indigo-500/30 shadow-xs'
+        className={`group relative transition-colors duration-150 ${
+          grouped
+            ? `${
+                task.completed
+                  ? 'opacity-65'
+                  : overdue
+                  ? 'bg-[var(--fp-error-soft)]'
+                  : 'hover:bg-[var(--fp-surface-subtle)]/55'
+              }`
+            : `rounded-[16px] border ${
+                task.completed
+                  ? 'bg-[var(--fp-surface-subtle)]/50 border-[var(--fp-border)] opacity-65'
+                  : overdue
+                  ? 'bg-[var(--fp-error-soft)] border-[var(--fp-error)]/30'
+                  : 'bg-[var(--fp-surface)] border-[var(--fp-border)]'
+              }`
         }`}
       >
-        <div className="p-3.5 sm:p-4 flex items-start gap-3">
-        {/* Tactile Checkbox Button */}
+        <div className="px-4 py-3.5 flex items-start gap-3">
+        {/* Tactile Circular Checkbox Button */}
         <button
           onClick={() => toggleTask(task.id)}
-          className={`task-checkbox mt-0.5 shrink-0 w-5 h-5 rounded-md border flex items-center justify-center cursor-pointer transition-all ${
+          className="task-checkbox mt-0.5 shrink-0 w-5 h-5 rounded-full border-[1.5px] flex items-center justify-center cursor-pointer"
+          style={
             task.completed
-              ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm shadow-emerald-500/30'
-              : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500 dark:hover:border-indigo-400 bg-white dark:bg-slate-800/80 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20'
-          }`}
+              ? {
+                  backgroundColor: 'var(--fp-mint)',
+                  borderColor: 'var(--fp-mint)',
+                  color: 'var(--fp-mint-fg)',
+                }
+              : {
+                  borderColor: overdue ? 'var(--fp-error)' : 'var(--fp-border)',
+                  backgroundColor: 'var(--fp-surface)',
+                }
+          }
           aria-label={task.completed ? t.markIncomplete : t.markComplete}
         >
-          {task.completed && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+          {task.completed && <Check className="w-3 h-3 stroke-[3]" />}
         </button>
 
         {/* Center Content: Title, Notes, Badges */}
@@ -382,10 +404,10 @@ export function TaskItem({ task }: { task: Task }) {
           <div className="flex items-start justify-between gap-2">
             <h3
               onClick={() => setIsExpanded(!isExpanded)}
-              className={`text-sm font-medium leading-snug cursor-pointer select-none transition-colors ${
+              className={`text-[14px] font-medium leading-snug cursor-pointer select-none transition-colors ${
                 task.completed
-                  ? 'line-through text-slate-400 dark:text-slate-500'
-                  : 'text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400'
+                  ? 'line-through text-[var(--fp-text-muted)]'
+                  : 'text-[var(--fp-text-primary)] hover:text-[var(--fp-primary)]'
               }`}
             >
               {task.title}
@@ -395,14 +417,14 @@ export function TaskItem({ task }: { task: Task }) {
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
               <button
                 onClick={() => openEditModal(task)}
-                className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-1 rounded-[8px] text-[var(--fp-text-muted)] hover:text-[var(--fp-text-primary)] hover:bg-[var(--fp-surface-subtle)] transition-colors cursor-pointer"
                 title={t.editDetails}
               >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => deleteTask(task.id)}
-                className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                className="p-1 rounded-[8px] text-[var(--fp-text-muted)] hover:text-[var(--fp-error)] hover:bg-[var(--fp-error-soft)] transition-colors cursor-pointer"
                 title={t.deleteTask}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -414,50 +436,49 @@ export function TaskItem({ task }: { task: Task }) {
           {task.description && !isExpanded && (
             <p
               onClick={() => setIsExpanded(true)}
-              className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1 cursor-pointer"
+              className="text-xs text-[var(--fp-text-muted)] mt-1 line-clamp-1 cursor-pointer"
             >
               {task.description}
             </p>
           )}
 
           {/* Clean Meta Details */}
-          <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px]">
             {/* Due Date */}
             <span
-              className={`inline-flex items-center gap-1 ${
-                overdue
-                  ? 'text-rose-600 dark:text-rose-400 font-medium'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
+              className="inline-flex items-center gap-1"
+              style={{
+                color: overdue ? 'var(--fp-error)' : 'var(--fp-text-muted)',
+                fontWeight: overdue ? 600 : 400,
+              }}
             >
-              <Calendar className="w-3.5 h-3.5 opacity-70" />
+              <Calendar className="w-3 h-3 opacity-75" />
               <span>{dateLabel}</span>
-              {task.dueTime && (
-                <span className="flex items-center gap-0.5 ml-0.5 opacity-80 font-mono">
-                  <Clock className="w-3 h-3" /> {task.dueTime}
-                </span>
-              )}
             </span>
 
-            <span className="text-slate-300 dark:text-slate-700">•</span>
+            {task.dueTime && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[6px] text-[10px] font-mono font-semibold"
+                style={{
+                  backgroundColor: 'var(--fp-peach)',
+                  color: 'var(--fp-peach-fg)',
+                }}
+              >
+                <Clock className="w-2.5 h-2.5" /> {task.dueTime}
+              </span>
+            )}
 
-            {/* Priority */}
-            <span className={`capitalize ${getPriorityStyle(task.priority)}`}>
-              {getPriorityLabel(task.priority)}
-            </span>
-
-            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <PriorityIndicator priority={task.priority} label={getPriorityLabel(task.priority)} />
 
             {/* Category */}
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-[var(--fp-text-muted)]">
               {getCategoryLabel(task.category)}
             </span>
 
             {/* Recurrence & Streak Badges */}
             {task.recurrence && task.recurrence !== 'none' && (
               <>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: 'var(--fp-primary)' }}>
                   <Repeat className="w-3 h-3" />
                   <span>
                     {task.recurrence === 'daily'

@@ -52,10 +52,11 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_task_add_next, addPendingIntent);
         views.setOnClickPendingIntent(R.id.widget_large_empty_container, addPendingIntent);
 
-        // Header Title in Shabnam-Bold
+        // Header Title with today's Persian weekday & date in Shabnam-Bold
+        String todayDate = FontBitmapHelper.getTodayPersianDate();
         views.setImageViewBitmap(
                 R.id.widget_large_headline_img,
-                FontBitmapHelper.renderText(context, "تدلیست • کارهای امروز", 11.5f, Color.parseColor("#F4EFE6"), 700, 320, false)
+                FontBitmapHelper.renderText(context, "تدلیست • " + todayDate, 11f, Color.parseColor("#F4EFE6"), 700, 0, false)
         );
 
         int[] segIds = {

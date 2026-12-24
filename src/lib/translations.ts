@@ -11,9 +11,11 @@ export interface TranslationDictionary {
   saturdayReview: string;
   saturdayReviewDue: string;
   allTasks: string;
+  notes: string;
   completedLog: string;
   navToday: string;
   navPlanner: string;
+  navNotes: string;
   navCompleted: string;
   navAll: string;
   moreOptions: string;
@@ -31,6 +33,8 @@ export interface TranslationDictionary {
   reviewSubtitle: string;
   completedHeading: string;
   completedSubtitle: string;
+  notesHeading: string;
+  notesSubtitle: string;
   allHeading: string;
   allSubtitle: string;
   searchPlaceholder: string;
@@ -236,9 +240,11 @@ export const translations: Record<Language, TranslationDictionary> = {
     saturdayReview: 'Saturday Review',
     saturdayReviewDue: 'Due',
     allTasks: 'All Tasks',
+    notes: 'Notes',
     completedLog: 'Completed Log',
     navToday: 'Today',
     navPlanner: 'Planner',
+    navNotes: 'Notes',
     navCompleted: 'Completed',
     navAll: 'All Tasks',
     moreOptions: 'More options',
@@ -255,6 +261,8 @@ export const translations: Record<Language, TranslationDictionary> = {
     reviewSubtitle: 'Weekly score out of 100 based on your completed goals and momentum.',
     completedHeading: 'Completed Log',
     completedSubtitle: 'A record of everything you have finished. Savor the progress.',
+    notesHeading: 'Notes',
+    notesSubtitle: 'Quick thoughts, ideas, and personal notes.',
     allHeading: 'All Tasks',
     allSubtitle: 'Every active task and intention across your spaces.',
     searchPlaceholder: 'Search tasks, notes, or tags...',
@@ -445,9 +453,11 @@ export const translations: Record<Language, TranslationDictionary> = {
     saturdayReview: 'ارزیابی شنبه',
     saturdayReviewDue: 'موعد بررسی',
     allTasks: 'همه کارها',
+    notes: 'یادداشت‌ها',
     completedLog: 'کارهای انجام‌شده',
     navToday: 'امروز',
     navPlanner: 'برنامه‌ریزی',
+    navNotes: 'یادداشت‌ها',
     navCompleted: 'انجام‌شده',
     navAll: 'همه کارها',
     moreOptions: 'گزینه‌های بیشتر',
@@ -464,6 +474,8 @@ export const translations: Record<Language, TranslationDictionary> = {
     reviewSubtitle: 'نمره عملکرد هفته گذشته از ۱۰۰ بر اساس کارها و پیوستگی شما.',
     completedHeading: 'کارهای انجام‌شده',
     completedSubtitle: 'دفترچه تمام کارهایی که به پایان رسانده‌اید.',
+    notesHeading: 'یادداشت‌ها',
+    notesSubtitle: 'دفترچه یادداشت سریع برای ایده‌ها، مطالب و نوشته‌های روزمره.',
     allHeading: 'تمام کارها',
     allSubtitle: 'فهرست تمام برنامه‌ها و کارهای ثبت‌شده شما.',
     searchPlaceholder: 'جستجو در کارها، یادداشت‌ها یا دسته‌ها...',

@@ -1,11 +1,24 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { Task } from '@/types/todo';
+import { Language, Task } from '@/types/todo';
 
 export const NIGHTLY_NOTIFICATION_ID = 2300;
 export const TOMORROW_PREVIEW_NOTIFICATION_ID = 2000;
 export const TEST_NOTIFICATION_ID = 9999;
 export const ACTION_TYPE_ID = 'TASK_REMINDER_ACTIONS';
+export const SINGLE_TASK_ACTION_TYPE_ID = 'SINGLE_TASK_REMINDER_ACTIONS';
 export const REMINDERS_CHANNEL_ID = 'tedlist_reminders';
+const TASK_REMINDER_ID_MIN = 100000;
+
+/**
+ * Generates a deterministic positive integer notification ID >= 100000 for a task.
+ */
+export function getTaskNotificationId(taskId: string): number {
+  let hash = 0;
+  for (let i = 0; i < taskId.length; i++) {
+    hash = (hash * 31 + taskId.charCodeAt(i)) | 0;
+  }
+  return TASK_REMINDER_ID_MIN + (Math.abs(hash) % 1900000000);
+}
 
 /**
  * Calculates the exact next 20:00 (8:00 PM) in Tehran timezone (Asia/Tehran).
@@ -87,6 +100,19 @@ export async function initNotificationActions(): Promise<void> {
               id: 'DISMISS',
               title: 'بعداً یادآوری کن',
               destructive: true,
+            },
+          ],
+        },
+        {
+          id: SINGLE_TASK_ACTION_TYPE_ID,
+          actions: [
+            {
+              id: 'COMPLETE_TASK',
+              title: 'انجام شد ✓',
+            },
+            {
+              id: 'SNOOZE_10M',
+              title: '۱۰ دقیقه دیگر یادآوری کن',
             },
           ],
         },
@@ -285,5 +311,132 @@ export async function schedule10sTestNotification(pendingTodayTasks: Task[]): Pr
   } catch (err) {
     console.error('Failed to schedule test notification:', err);
     return false;
+  }
+}
+
+/**
+ * Parses a task's dueDate (YYYY-MM-DD) and dueTime (HH:mm) into a local Date.
+ */
+function parseTaskDueDateTime(dueDate: string, dueTime: string): Date | null {
+  const dateParts = dueDate.split('-').map(Number);
+  const timeParts = dueTime.split(':').map(Number);
+  if (dateParts.length !== 3 || timeParts.length < 2) return null;
+  const [year, month, day] = dateParts;
+  const [hour, minute] = timeParts;
+  if ([year, month, day, hour, minute].some((n) => Number.isNaN(n))) return null;
+  return new Date(year, month - 1, day, hour, minute, 0, 0);
+}
+
+/**
+ * Schedules exact local notifications for all incomplete tasks that have a dueTime in the future,
+ * and cancels any stale per-task notifications.
+ */
+export async function scheduleTaskReminders(allTasks: Task[], lang: Language = 'fa'): Promise<void> {
+  if (typeof window === 'undefined') return;
+
+  try {
+    // Cancel all existing per-task reminders first so completed/edited/deleted tasks stay clean
+    const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
+    const existingTaskNotifs = (pending.notifications || []).filter(
+      (n) => typeof n.id === 'number' && n.id >= TASK_REMINDER_ID_MIN
+    );
+    if (existingTaskNotifs.length > 0) {
+      await LocalNotifications.cancel({
+        notifications: existingTaskNotifs.map((n) => ({ id: n.id })),
+      });
+    }
+
+    const nowMs = Date.now();
+    const tasksToSchedule = allTasks
+      .filter((t) => !t.completed && Boolean(t.dueDate) && Boolean(t.dueTime))
+      .map((t) => ({
+        task: t,
+        targetDate: parseTaskDueDateTime(t.dueDate, t.dueTime as string),
+      }))
+      .filter((item): item is { task: Task; targetDate: Date } =>
+        item.targetDate !== null && item.targetDate.getTime() > nowMs
+      );
+
+    if (tasksToSchedule.length === 0) return;
+
+    const hasPermission = await checkAndRequestNotificationPermission();
+    if (!hasPermission) return;
+
+    await initNotificationActions();
+
+    await LocalNotifications.schedule({
+      notifications: tasksToSchedule.map(({ task, targetDate }) => ({
+        id: getTaskNotificationId(task.id),
+        title: lang === 'fa' ? `یادآوری: ${task.title} ⏰` : `Reminder: ${task.title} ⏰`,
+        body:
+          lang === 'fa'
+            ? `زمان انجام کار «${task.title}» فرا رسید.${task.description ? ` (${task.description})` : ''}`
+            : `It's time for "${task.title}".${task.description ? ` (${task.description})` : ''}`,
+        schedule: {
+          at: targetDate,
+          allowWhileIdle: true,
+        },
+        channelId: REMINDERS_CHANNEL_ID,
+        smallIcon: 'ic_stat_tedlist',
+        iconColor: '#6366f1',
+        actionTypeId: SINGLE_TASK_ACTION_TYPE_ID,
+        sound: 'default',
+        extra: {
+          type: 'task_reminder',
+          taskId: task.id,
+          taskTitle: task.title,
+        },
+      })),
+    });
+  } catch {
+    // Graceful fallback in non-native environments
+  }
+}
+
+/**
+ * Snoozes a single task reminder by 10 minutes.
+ */
+export async function snoozeTaskReminder(
+  taskId: string,
+  taskTitle: string,
+  lang: Language = 'fa'
+): Promise<void> {
+  if (typeof window === 'undefined' || !taskId) return;
+
+  try {
+    const hasPermission = await checkAndRequestNotificationPermission();
+    if (!hasPermission) return;
+
+    await initNotificationActions();
+
+    const targetDate = new Date(Date.now() + 10 * 60 * 1000);
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: getTaskNotificationId(taskId),
+          title: lang === 'fa' ? `یادآوری مجدد: ${taskTitle} ⏰` : `Snoozed Reminder: ${taskTitle} ⏰`,
+          body:
+            lang === 'fa'
+              ? `یادآوری کار «${taskTitle}» (۱۰ دقیقه بعد)`
+              : `Reminder for "${taskTitle}" (10m snooze)`,
+          schedule: {
+            at: targetDate,
+            allowWhileIdle: true,
+          },
+          channelId: REMINDERS_CHANNEL_ID,
+          smallIcon: 'ic_stat_tedlist',
+          iconColor: '#6366f1',
+          actionTypeId: SINGLE_TASK_ACTION_TYPE_ID,
+          sound: 'default',
+          extra: {
+            type: 'task_reminder',
+            taskId,
+            taskTitle,
+          },
+        },
+      ],
+    });
+  } catch {
+    // Graceful fallback
   }
 }

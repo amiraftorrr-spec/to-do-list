@@ -33,10 +33,11 @@ public class TedlistWidgetSmall extends AppWidgetProvider {
         );
         views.setOnClickPendingIntent(R.id.widget_small_root, pendingIntent);
 
-        // Brand title in Shabnam-Bold
+        // Today's Persian weekday & date at the top of the widget (e.g. شنبه ۱۵ آذر)
+        String todayDate = FontBitmapHelper.getTodayPersianDate();
         views.setImageViewBitmap(
                 R.id.widget_small_title_img,
-                FontBitmapHelper.renderText(context, "تدلیست", 11.5f, Color.parseColor("#F4EFE6"), 700, 200, false)
+                FontBitmapHelper.renderText(context, todayDate, 10.5f, Color.parseColor("#F4EFE6"), 700, 0, false)
         );
 
         String headline;
