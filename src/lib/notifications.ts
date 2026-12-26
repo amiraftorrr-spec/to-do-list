@@ -1,5 +1,15 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Language, Task } from '@/types/todo';
+
+interface AlarmBridgePluginType {
+  scheduleAlarms(options: {
+    alarms: { id: number; taskId: string; title: string; triggerAtMs: number }[];
+  }): Promise<void>;
+  consumeCompletedTaskIds(): Promise<{ ids: string[] }>;
+}
+
+const AlarmBridge = registerPlugin<AlarmBridgePluginType>('AlarmBridge');
 
 export const NIGHTLY_NOTIFICATION_ID = 2300;
 export const TOMORROW_PREVIEW_NOTIFICATION_ID = 2000;
@@ -335,17 +345,6 @@ export async function scheduleTaskReminders(allTasks: Task[], lang: Language = '
   if (typeof window === 'undefined') return;
 
   try {
-    // Cancel all existing per-task reminders first so completed/edited/deleted tasks stay clean
-    const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
-    const existingTaskNotifs = (pending.notifications || []).filter(
-      (n) => typeof n.id === 'number' && n.id >= TASK_REMINDER_ID_MIN
-    );
-    if (existingTaskNotifs.length > 0) {
-      await LocalNotifications.cancel({
-        notifications: existingTaskNotifs.map((n) => ({ id: n.id })),
-      });
-    }
-
     const nowMs = Date.now();
     const tasksToSchedule = allTasks
       .filter((t) => !t.completed && Boolean(t.dueDate) && Boolean(t.dueTime))
@@ -356,6 +355,33 @@ export async function scheduleTaskReminders(allTasks: Task[], lang: Language = '
       .filter((item): item is { task: Task; targetDate: Date } =>
         item.targetDate !== null && item.targetDate.getTime() > nowMs
       );
+
+    // On native Android, schedule real phone-ringing alarms via AlarmBridge (uses device Alarm/Ringtone sound)
+    if (Capacitor.isNativePlatform()) {
+      const hasPermission = await checkAndRequestNotificationPermission();
+      if (hasPermission) {
+        await AlarmBridge.scheduleAlarms({
+          alarms: tasksToSchedule.map(({ task, targetDate }) => ({
+            id: getTaskNotificationId(task.id),
+            taskId: task.id,
+            title: task.title,
+            triggerAtMs: targetDate.getTime(),
+          })),
+        }).catch(() => {});
+      }
+      return;
+    }
+
+    // Web / non-native fallback: cancel stale local notifications and schedule standard ones
+    const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
+    const existingTaskNotifs = (pending.notifications || []).filter(
+      (n) => typeof n.id === 'number' && n.id >= TASK_REMINDER_ID_MIN
+    );
+    if (existingTaskNotifs.length > 0) {
+      await LocalNotifications.cancel({
+        notifications: existingTaskNotifs.map((n) => ({ id: n.id })),
+      });
+    }
 
     if (tasksToSchedule.length === 0) return;
 
@@ -390,6 +416,19 @@ export async function scheduleTaskReminders(allTasks: Task[], lang: Language = '
     });
   } catch {
     // Graceful fallback in non-native environments
+  }
+}
+
+/**
+ * Reads and clears any tasks completed directly from the native Alarm screen.
+ */
+export async function consumeNativeAlarmCompletedIds(): Promise<string[]> {
+  if (typeof window === 'undefined' || !Capacitor.isNativePlatform()) return [];
+  try {
+    const res = await AlarmBridge.consumeCompletedTaskIds();
+    return Array.isArray(res?.ids) ? res.ids : [];
+  } catch {
+    return [];
   }
 }
 

@@ -6,10 +6,10 @@
     android:background="@drawable/widget_bg_b"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingStart="12dp"
-    android:paddingTop="7dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="7dp">
+    android:paddingStart="14dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="12dp">
 
     <!-- Top Row: Percent Pill (Left), Spacer, Brand Title & Icon (Right) -->
     <LinearLayout
@@ -83,13 +83,13 @@
             android:contentDescription="Subtitle" />
     </LinearLayout>
 
-    <!-- Bottom Row: Sleek Progress Bar -->
+    <!-- Bottom Row: Sleek Continuous Mint Progress Bar (RTL) -->
     <ProgressBar
         android:id="@+id/widget_small_progress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="3.5dp"
-        android:layout_marginTop="4dp"
+        android:layout_height="6dp"
+        android:layout_marginTop="6dp"
         android:max="100"
         android:progress="60"
         android:progressDrawable="@drawable/widget_progress_bar_b" />

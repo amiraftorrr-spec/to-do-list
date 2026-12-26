@@ -56,7 +56,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
         String todayDate = FontBitmapHelper.getTodayPersianDate();
         views.setImageViewBitmap(
                 R.id.widget_large_headline_img,
-                FontBitmapHelper.renderText(context, "تدلیست • " + todayDate, 11f, Color.parseColor("#F4EFE6"), 700, 0, false)
+                FontBitmapHelper.renderText(context, "تدلیست • " + todayDate, 11.5f, Color.parseColor("#F3F1FC"), 700, 0, false)
         );
 
         int[] segIds = {
@@ -68,12 +68,12 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
             // Case 1: No tasks registered for today
             views.setImageViewBitmap(
                     R.id.widget_large_sub_img,
-                    FontBitmapHelper.renderText(context, "امروز برنامه‌ای ثبت نشده", 9.5f, Color.parseColor("#C0B8AA"), 500, 300, false)
+                    FontBitmapHelper.renderText(context, "امروز برنامه‌ای ثبت نشده", 9.5f, Color.parseColor("#C0BDD6"), 500, 300, false)
             );
 
             views.setImageViewBitmap(
                     R.id.widget_large_percent_img,
-                    FontBitmapHelper.renderText(context, "۰٪", 10.5f, Color.parseColor("#D5B783"), 700, 150, true)
+                    FontBitmapHelper.renderText(context, "۰٪", 10.5f, Color.parseColor("#80D8B8"), 700, 150, true)
             );
 
             for (int segId : segIds) {
@@ -86,23 +86,23 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
 
             views.setImageViewBitmap(
                     R.id.widget_large_empty_title_img,
-                    FontBitmapHelper.renderText(context, "امروز کاری اضافه نکردی", 12f, Color.parseColor("#F4EFE6"), 700, 350, true)
+                    FontBitmapHelper.renderText(context, "امروز کاری اضافه نکردی", 12f, Color.parseColor("#F3F1FC"), 700, 350, true)
             );
             views.setImageViewBitmap(
                     R.id.widget_large_empty_sub_img,
-                    FontBitmapHelper.renderText(context, "برای برنامه‌ریزی امروز دکمه + رو لمس کن ✨", 10f, Color.parseColor("#C0B8AA"), 500, 350, true)
+                    FontBitmapHelper.renderText(context, "برای برنامه‌ریزی امروز دکمه + رو لمس کن", 10f, Color.parseColor("#C0BDD6"), 500, 350, true)
             );
 
         } else if (pendingCount == 0) {
             // Case 2: All tasks completed
             views.setImageViewBitmap(
                     R.id.widget_large_sub_img,
-                    FontBitmapHelper.renderText(context, "همه کارهای امروز انجام شد ✨", 9.5f, Color.parseColor("#C0B8AA"), 500, 300, false)
+                    FontBitmapHelper.renderText(context, completedCount + " از " + totalCount + " انجام شده", 9.5f, Color.parseColor("#C0BDD6"), 500, 300, false)
             );
 
             views.setImageViewBitmap(
                     R.id.widget_large_percent_img,
-                    FontBitmapHelper.renderText(context, "۱۰۰٪", 10.5f, Color.parseColor("#D5B783"), 700, 150, true)
+                    FontBitmapHelper.renderText(context, "۱۰۰٪", 10.5f, Color.parseColor("#80D8B8"), 700, 150, true)
             );
 
             for (int segId : segIds) {
@@ -115,30 +115,25 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
 
             views.setImageViewBitmap(
                     R.id.widget_large_empty_title_img,
-                    FontBitmapHelper.renderText(context, "همه کارهای امروز تمام شد! 🎉", 12f, Color.parseColor("#F4EFE6"), 700, 350, true)
+                    FontBitmapHelper.renderText(context, "همه کارهای امروز تمام شد!", 12f, Color.parseColor("#F3F1FC"), 700, 350, true)
             );
             views.setImageViewBitmap(
                     R.id.widget_large_empty_sub_img,
-                    FontBitmapHelper.renderText(context, "آفرین! همه اهداف امروز تیک خوردن ✨", 10f, Color.parseColor("#C0B8AA"), 500, 350, true)
+                    FontBitmapHelper.renderText(context, "آفرین! همه اهداف امروز تکمیل شدند", 10f, Color.parseColor("#C0BDD6"), 500, 350, true)
             );
 
         } else {
             // Case 3: Tasks pending
-            String subText;
-            if (!dateLabel.isEmpty()) {
-                subText = completedCount + " از " + totalCount + " انجام شده • " + pendingCount + " مانده";
-            } else {
-                subText = completedCount + " از " + totalCount + " انجام شده (" + pendingCount + " باقی‌مانده)";
-            }
+            String subText = completedCount + " از " + totalCount + " انجام شده";
 
             views.setImageViewBitmap(
                     R.id.widget_large_sub_img,
-                    FontBitmapHelper.renderText(context, subText, 9.5f, Color.parseColor("#C0B8AA"), 500, 320, false)
+                    FontBitmapHelper.renderText(context, subText, 9.5f, Color.parseColor("#C0BDD6"), 500, 320, false)
             );
 
             views.setImageViewBitmap(
                     R.id.widget_large_percent_img,
-                    FontBitmapHelper.renderText(context, progressPercent + "٪", 10.5f, Color.parseColor("#D5B783"), 700, 150, true)
+                    FontBitmapHelper.renderText(context, progressPercent + "٪", 10.5f, Color.parseColor("#80D8B8"), 700, 150, true)
             );
 
             // Segments active based on progress (fills RTL from right to left)
@@ -162,7 +157,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_task_1, View.VISIBLE);
                 views.setImageViewBitmap(
                         R.id.widget_task_1_title_img,
-                        FontBitmapHelper.renderText(context, task1, 11.5f, Color.parseColor("#F4EFE6"), 500, 400, false)
+                        FontBitmapHelper.renderText(context, task1, 11.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
                 );
             } else {
                 views.setViewVisibility(R.id.widget_task_1, View.GONE);
@@ -174,7 +169,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_task_2, View.VISIBLE);
                 views.setImageViewBitmap(
                         R.id.widget_task_2_title_img,
-                        FontBitmapHelper.renderText(context, task2, 11.5f, Color.parseColor("#F4EFE6"), 500, 400, false)
+                        FontBitmapHelper.renderText(context, task2, 11.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
                 );
             } else {
                 views.setViewVisibility(R.id.widget_task_2, View.GONE);
@@ -186,7 +181,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_task_3, View.VISIBLE);
                 views.setImageViewBitmap(
                         R.id.widget_task_3_title_img,
-                        FontBitmapHelper.renderText(context, task3, 11.5f, Color.parseColor("#F4EFE6"), 500, 400, false)
+                        FontBitmapHelper.renderText(context, task3, 11.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
                 );
             } else {
                 views.setViewVisibility(R.id.widget_task_3, View.GONE);
@@ -197,7 +192,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_task_add_next, View.VISIBLE);
                 views.setImageViewBitmap(
                         R.id.widget_task_add_next_title_img,
-                        FontBitmapHelper.renderText(context, "افزودن کار بعدی...", 10.5f, Color.parseColor("#8E877B"), 500, 250, false)
+                        FontBitmapHelper.renderText(context, "افزودن کار بعدی...", 10.5f, Color.parseColor("#8B87A6"), 500, 250, false)
                 );
             } else {
                 views.setViewVisibility(R.id.widget_task_add_next, View.GONE);

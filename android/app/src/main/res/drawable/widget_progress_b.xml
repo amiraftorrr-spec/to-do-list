@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<clip xmlns:android="http://schemas.android.com/apk/res/android">
+<clip xmlns:android="http://schemas.android.com/apk/res/android"
+    android:clipOrientation="horizontal"
+    android:gravity="right">
     <shape android:shape="rectangle">
         <solid android:color="@color/ted_b_accent" />
         <corners android:radius="4dp" />

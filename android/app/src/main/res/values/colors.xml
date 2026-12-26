@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common theme colors -->
-    <color name="colorPrimary">#6366f1</color>
-    <color name="colorPrimaryDark">#4f46e5</color>
-    <color name="colorAccent">#818cf8</color>
+    <color name="colorPrimary">#9B8CFF</color>
+    <color name="colorPrimaryDark">#7566E8</color>
+    <color name="colorAccent">#80D8B8</color>
 
     <!-- Concept A: Linear / Obsidian Craft -->
     <color name="ted_a_bg">#0C0E14</color>
@@ -21,19 +21,21 @@
     <color name="ted_a_slate">#758196</color>
     <color name="ted_a_button_text">#08140F</color>
 
-    <!-- Concept B: Material 3 Expressive / Things 3 Warmth -->
-    <color name="ted_b_bg">#211F1B</color>
-    <color name="ted_b_surface">#302D28</color>
-    <color name="ted_b_task">#39352F</color>
-    <color name="ted_b_border">#26F6EDE1</color>
+    <!-- Friendly Productivity Dark Widget Palette -->
+    <color name="ted_b_bg">#242437</color>
+    <color name="ted_b_surface">#2D2C42</color>
+    <color name="ted_b_task">#2D2C42</color>
+    <color name="ted_b_border">#32314A</color>
     <color name="ted_b_rim">#14FFFFFF</color>
-    <color name="ted_b_text">#F4EFE6</color>
-    <color name="ted_b_secondary">#C0B8AA</color>
-    <color name="ted_b_muted">#8E877B</color>
-    <color name="ted_b_accent">#D5B783</color>
-    <color name="ted_b_track">#514B42</color>
-    <color name="ted_b_rose">#E3A0A0</color>
-    <color name="ted_b_amber">#E5BC78</color>
-    <color name="ted_b_slate">#A6AAA4</color>
-    <color name="ted_b_button_text">#292117</color>
+    <color name="ted_b_text">#F3F1FC</color>
+    <color name="ted_b_secondary">#C0BDD6</color>
+    <color name="ted_b_muted">#8B87A6</color>
+    <color name="ted_b_accent">#80D8B8</color>
+    <color name="ted_b_primary">#9B8CFF</color>
+    <color name="ted_b_peach">#FFB995</color>
+    <color name="ted_b_track">#35344C</color>
+    <color name="ted_b_rose">#FF8594</color>
+    <color name="ted_b_amber">#F7D77D</color>
+    <color name="ted_b_slate">#706E8C</color>
+    <color name="ted_b_button_text">#171724</color>
 </resources>

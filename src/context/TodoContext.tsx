@@ -28,6 +28,7 @@ import {
   scheduleTomorrowPreviewReminder,
   scheduleTaskReminders,
   snoozeTaskReminder,
+  consumeNativeAlarmCompletedIds,
 } from '@/lib/notifications';
 import { CURRENT_APP_VERSION, isNewerVersion } from '@/constants/version';
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -880,6 +881,52 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       }
     };
   }, [completeAllTodayTasks, updateTasks, lang]);
+
+  // Sync tasks completed directly from the native Android Alarm screen
+  useEffect(() => {
+    if (!isMounted || typeof window === 'undefined') return;
+
+    const syncAlarmCompleted = async () => {
+      const ids = await consumeNativeAlarmCompletedIds();
+      if (ids.length === 0) return;
+      const idSet = new Set(ids);
+      updateTasks((prev) =>
+        prev.map((t) =>
+          idSet.has(t.id) && !t.completed
+            ? {
+                ...t,
+                completed: true,
+                completedAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              }
+            : t
+        )
+      );
+    };
+
+    syncAlarmCompleted().catch(() => {});
+
+    let appStateSub: any;
+    if (Capacitor.isNativePlatform()) {
+      CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          syncAlarmCompleted().catch(() => {});
+        }
+      })
+        .then((s) => {
+          appStateSub = s;
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      try {
+        appStateSub?.remove?.();
+      } catch {
+        // ignore
+      }
+    };
+  }, [isMounted, updateTasks]);
 
   const updateNotes = useCallback(
     (updater: (prev: Note[]) => Note[]) => {

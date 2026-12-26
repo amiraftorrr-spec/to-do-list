@@ -37,7 +37,7 @@ public class TedlistWidgetSmall extends AppWidgetProvider {
         String todayDate = FontBitmapHelper.getTodayPersianDate();
         views.setImageViewBitmap(
                 R.id.widget_small_title_img,
-                FontBitmapHelper.renderText(context, todayDate, 10.5f, Color.parseColor("#F4EFE6"), 700, 0, false)
+                FontBitmapHelper.renderText(context, todayDate, 10.5f, Color.parseColor("#C0BDD6"), 600, 0, false)
         );
 
         String headline;
@@ -47,34 +47,34 @@ public class TedlistWidgetSmall extends AppWidgetProvider {
 
         if (totalCount == 0) {
             headline = "امروز کاری نداری";
-            sub = "برای شروع لمس کن ✍️";
+            sub = "برای شروع لمس کن";
             progressVal = 0;
             percentStr = "۰٪";
         } else if (pendingCount == 0) {
-            headline = "همه کارها انجام شد! ✨";
-            sub = "خسته نباشی، عالی بود";
+            headline = "همه کارها انجام شد!";
+            sub = "از " + totalCount + " کار امروز";
             progressVal = 100;
             percentStr = "۱۰۰٪";
         } else {
             headline = pendingCount + " کار باقی‌مانده";
-            sub = "از " + totalCount + " کار امروز (" + completedCount + " انجام شده)";
+            sub = "از " + totalCount + " کار امروز";
             progressVal = progressPercent;
             percentStr = progressPercent + "٪";
         }
 
         views.setImageViewBitmap(
                 R.id.widget_small_headline_img,
-                FontBitmapHelper.renderText(context, headline, 12f, Color.parseColor("#F4EFE6"), 700, 500, false)
+                FontBitmapHelper.renderText(context, headline, 12.5f, Color.parseColor("#F3F1FC"), 700, 500, false)
         );
 
         views.setImageViewBitmap(
                 R.id.widget_small_sub_img,
-                FontBitmapHelper.renderText(context, sub, 9.5f, Color.parseColor("#C0B8AA"), 500, 500, false)
+                FontBitmapHelper.renderText(context, sub, 9.5f, Color.parseColor("#C0BDD6"), 500, 500, false)
         );
 
         views.setImageViewBitmap(
                 R.id.widget_small_percent_img,
-                FontBitmapHelper.renderText(context, percentStr, 10.5f, Color.parseColor("#D5B783"), 700, 150, true)
+                FontBitmapHelper.renderText(context, percentStr, 10.5f, Color.parseColor("#80D8B8"), 700, 150, true)
         );
 
         views.setProgressBar(R.id.widget_small_progress, 100, progressVal, false);

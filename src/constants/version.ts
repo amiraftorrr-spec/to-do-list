@@ -1,5 +1,5 @@
-export const CURRENT_APP_VERSION = '2.8.8';
-export const CURRENT_APP_VERSION_CODE = 21;
+export const CURRENT_APP_VERSION = '2.9.0';
+export const CURRENT_APP_VERSION_CODE = 22;
 
 /**
  * Checks if remote semantic version is strictly greater than current version.
