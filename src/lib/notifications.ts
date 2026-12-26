@@ -7,6 +7,7 @@ interface AlarmBridgePluginType {
     alarms: { id: number; taskId: string; title: string; triggerAtMs: number }[];
   }): Promise<void>;
   consumeCompletedTaskIds(): Promise<{ ids: string[] }>;
+  consumeFiredTaskIds(): Promise<{ ids: string[] }>;
 }
 
 const AlarmBridge = registerPlugin<AlarmBridgePluginType>('AlarmBridge');
@@ -426,6 +427,20 @@ export async function consumeNativeAlarmCompletedIds(): Promise<string[]> {
   if (typeof window === 'undefined' || !Capacitor.isNativePlatform()) return [];
   try {
     const res = await AlarmBridge.consumeCompletedTaskIds();
+    return Array.isArray(res?.ids) ? res.ids : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Reads and clears any tasks whose alarm has already rung and been dismissed/stopped,
+ * so their reminder time is cleared from the task.
+ */
+export async function consumeNativeAlarmFiredIds(): Promise<string[]> {
+  if (typeof window === 'undefined' || !Capacitor.isNativePlatform()) return [];
+  try {
+    const res = await AlarmBridge.consumeFiredTaskIds();
     return Array.isArray(res?.ids) ? res.ids : [];
   } catch {
     return [];

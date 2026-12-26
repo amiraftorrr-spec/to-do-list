@@ -104,6 +104,25 @@ public class AlarmBridgePlugin extends Plugin {
         call.resolve(ret);
     }
 
+    @PluginMethod
+    public void consumeFiredTaskIds(PluginCall call) {
+        Context context = getContext();
+        SharedPreferences prefs = context.getSharedPreferences(TaskAlarmService.PREFS_FIRED, Context.MODE_PRIVATE);
+        String raw = prefs.getString("fired_ids", "");
+        JSArray ids = new JSArray();
+        if (raw != null && !raw.isEmpty()) {
+            for (String part : raw.split(",")) {
+                if (!part.trim().isEmpty()) {
+                    ids.put(part.trim());
+                }
+            }
+            prefs.edit().remove("fired_ids").apply();
+        }
+        JSObject ret = new JSObject();
+        ret.put("ids", ids);
+        call.resolve(ret);
+    }
+
     private void cancelAllStoredAlarms(Context context, AlarmManager alarmManager) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_SCHEDULED, Context.MODE_PRIVATE);
         String raw = prefs.getString("ids", "[]");

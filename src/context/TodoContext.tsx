@@ -29,6 +29,7 @@ import {
   scheduleTaskReminders,
   snoozeTaskReminder,
   consumeNativeAlarmCompletedIds,
+  consumeNativeAlarmFiredIds,
 } from '@/lib/notifications';
 import { CURRENT_APP_VERSION, isNewerVersion } from '@/constants/version';
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -882,35 +883,42 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
     };
   }, [completeAllTodayTasks, updateTasks, lang]);
 
-  // Sync tasks completed directly from the native Android Alarm screen
+  // Sync tasks completed or fired directly from the native Android Alarm screen
   useEffect(() => {
     if (!isMounted || typeof window === 'undefined') return;
 
-    const syncAlarmCompleted = async () => {
-      const ids = await consumeNativeAlarmCompletedIds();
-      if (ids.length === 0) return;
-      const idSet = new Set(ids);
+    const syncAlarmStates = async () => {
+      const [completedIds, firedIds] = await Promise.all([
+        consumeNativeAlarmCompletedIds(),
+        consumeNativeAlarmFiredIds(),
+      ]);
+      if (completedIds.length === 0 && firedIds.length === 0) return;
+
+      const completedSet = new Set(completedIds);
+      const firedSet = new Set(firedIds);
+
       updateTasks((prev) =>
-        prev.map((t) =>
-          idSet.has(t.id) && !t.completed
-            ? {
-                ...t,
-                completed: true,
-                completedAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-              }
-            : t
-        )
+        prev.map((t) => {
+          const markDone = completedSet.has(t.id) && !t.completed;
+          const clearReminder = firedSet.has(t.id) && Boolean(t.dueTime);
+          if (!markDone && !clearReminder) return t;
+          return {
+            ...t,
+            ...(markDone ? { completed: true, completedAt: new Date().toISOString() } : {}),
+            ...(clearReminder ? { dueTime: undefined } : {}),
+            updatedAt: new Date().toISOString(),
+          };
+        })
       );
     };
 
-    syncAlarmCompleted().catch(() => {});
+    syncAlarmStates().catch(() => {});
 
     let appStateSub: any;
     if (Capacitor.isNativePlatform()) {
       CapApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
-          syncAlarmCompleted().catch(() => {});
+          syncAlarmStates().catch(() => {});
         }
       })
         .then((s) => {

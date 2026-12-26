@@ -64,17 +64,17 @@ public class TedlistWidgetSmall extends AppWidgetProvider {
 
         views.setImageViewBitmap(
                 R.id.widget_small_headline_img,
-                FontBitmapHelper.renderText(context, headline, 12.5f, Color.parseColor("#F3F1FC"), 700, 500, false)
+                FontBitmapHelper.renderText(context, headline, 11.5f, Color.parseColor("#F3F1FC"), 700, 500, false)
         );
 
         views.setImageViewBitmap(
                 R.id.widget_small_sub_img,
-                FontBitmapHelper.renderText(context, sub, 9.5f, Color.parseColor("#C0BDD6"), 500, 500, false)
+                FontBitmapHelper.renderText(context, sub, 9f, Color.parseColor("#C0BDD6"), 500, 500, false)
         );
 
         views.setImageViewBitmap(
                 R.id.widget_small_percent_img,
-                FontBitmapHelper.renderText(context, percentStr, 10.5f, Color.parseColor("#80D8B8"), 700, 150, true)
+                FontBitmapHelper.renderText(context, percentStr, 9.5f, Color.parseColor("#80D8B8"), 700, 150, true)
         );
 
         views.setProgressBar(R.id.widget_small_progress, 100, progressVal, false);

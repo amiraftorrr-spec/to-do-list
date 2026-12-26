@@ -157,7 +157,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_task_1, View.VISIBLE);
                 views.setImageViewBitmap(
                         R.id.widget_task_1_title_img,
-                        FontBitmapHelper.renderText(context, task1, 11.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
+                        FontBitmapHelper.renderText(context, task1, 10.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
                 );
             } else {
                 views.setViewVisibility(R.id.widget_task_1, View.GONE);
@@ -169,7 +169,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_task_2, View.VISIBLE);
                 views.setImageViewBitmap(
                         R.id.widget_task_2_title_img,
-                        FontBitmapHelper.renderText(context, task2, 11.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
+                        FontBitmapHelper.renderText(context, task2, 10.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
                 );
             } else {
                 views.setViewVisibility(R.id.widget_task_2, View.GONE);
@@ -181,7 +181,7 @@ public class TedlistWidgetLarge extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_task_3, View.VISIBLE);
                 views.setImageViewBitmap(
                         R.id.widget_task_3_title_img,
-                        FontBitmapHelper.renderText(context, task3, 11.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
+                        FontBitmapHelper.renderText(context, task3, 10.5f, Color.parseColor("#F3F1FC"), 500, 420, false)
                 );
             } else {
                 views.setViewVisibility(R.id.widget_task_3, View.GONE);

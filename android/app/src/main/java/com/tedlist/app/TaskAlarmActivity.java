@@ -44,27 +44,34 @@ public class TaskAlarmActivity extends Activity {
         btnComplete.setOnClickListener(v -> {
             if (taskId != null && !taskId.isEmpty()) {
                 TaskAlarmService.markTaskCompletedNative(this, taskId);
+                TaskAlarmService.markTaskFiredNative(this, taskId);
             }
-            stopAlarmService();
+            stopAlarmService(taskId);
             finish();
         });
 
         String finalTitle = taskTitle;
         btnSnooze.setOnClickListener(v -> {
             TaskAlarmService.scheduleSnooze(this, alarmId, taskId, finalTitle);
-            stopAlarmService();
+            stopAlarmService(null);
             finish();
         });
 
         btnStop.setOnClickListener(v -> {
-            stopAlarmService();
+            if (taskId != null && !taskId.isEmpty()) {
+                TaskAlarmService.markTaskFiredNative(this, taskId);
+            }
+            stopAlarmService(taskId);
             finish();
         });
     }
 
-    private void stopAlarmService() {
+    private void stopAlarmService(String taskId) {
         Intent stopIntent = new Intent(this, TaskAlarmService.class);
         stopIntent.setAction(TaskAlarmService.ACTION_STOP);
+        if (taskId != null) {
+            stopIntent.putExtra(TaskAlarmReceiver.EXTRA_TASK_ID, taskId);
+        }
         startService(stopIntent);
     }
 }

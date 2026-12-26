@@ -29,11 +29,18 @@ public class TaskAlarmService extends Service {
     public static final String ACTION_COMPLETE = "com.tedlist.app.ACTION_COMPLETE_ALARM";
     public static final String ACTION_SNOOZE = "com.tedlist.app.ACTION_SNOOZE_ALARM";
     public static final String PREFS_COMPLETED = "tedlist_alarm_completed_prefs";
+    public static final String PREFS_FIRED = "tedlist_alarm_fired_prefs";
 
     private MediaPlayer mediaPlayer;
     private Vibrator vibrator;
+    private String currentTaskId;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable autoStopRunnable = this::stopSelf;
+    private final Runnable autoStopRunnable = () -> {
+        if (currentTaskId != null && !currentTaskId.isEmpty()) {
+            markTaskFiredNative(this, currentTaskId);
+        }
+        stopAlarmAndService();
+    };
 
     @Override
     public void onCreate() {
@@ -54,13 +61,19 @@ public class TaskAlarmService extends Service {
         int alarmId = intent.getIntExtra(TaskAlarmReceiver.EXTRA_ALARM_ID, 100001);
 
         if (ACTION_STOP.equals(action)) {
+            String stopTaskId = (taskId != null && !taskId.isEmpty()) ? taskId : currentTaskId;
+            if (stopTaskId != null && !stopTaskId.isEmpty()) {
+                markTaskFiredNative(this, stopTaskId);
+            }
             stopAlarmAndService();
             return START_NOT_STICKY;
         }
 
         if (ACTION_COMPLETE.equals(action)) {
-            if (taskId != null && !taskId.isEmpty()) {
-                markTaskCompletedNative(this, taskId);
+            String completeTaskId = (taskId != null && !taskId.isEmpty()) ? taskId : currentTaskId;
+            if (completeTaskId != null && !completeTaskId.isEmpty()) {
+                markTaskCompletedNative(this, completeTaskId);
+                markTaskFiredNative(this, completeTaskId);
             }
             stopAlarmAndService();
             return START_NOT_STICKY;
@@ -71,6 +84,8 @@ public class TaskAlarmService extends Service {
             stopAlarmAndService();
             return START_NOT_STICKY;
         }
+
+        currentTaskId = taskId;
 
         if (taskTitle == null || taskTitle.isEmpty()) {
             taskTitle = "کار یادآوری‌شده";
@@ -161,6 +176,13 @@ public class TaskAlarmService extends Service {
         handler.removeCallbacks(autoStopRunnable);
         stopRinging();
         stopVibrating();
+        try {
+            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                manager.cancel(9001);
+            }
+        } catch (Exception ignored) {
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE);
         } else {
@@ -185,6 +207,7 @@ public class TaskAlarmService extends Service {
 
         Intent stopIntent = new Intent(this, TaskAlarmService.class);
         stopIntent.setAction(ACTION_STOP);
+        stopIntent.putExtra(TaskAlarmReceiver.EXTRA_TASK_ID, taskId);
         PendingIntent stopPending = PendingIntent.getService(
                 this,
                 alarmId + 1,
@@ -254,6 +277,15 @@ public class TaskAlarmService extends Service {
         if (!existing.contains(taskId)) {
             String next = existing.isEmpty() ? taskId : existing + "," + taskId;
             prefs.edit().putString("completed_ids", next).apply();
+        }
+    }
+
+    public static void markTaskFiredNative(Context context, String taskId) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_FIRED, Context.MODE_PRIVATE);
+        String existing = prefs.getString("fired_ids", "");
+        if (!existing.contains(taskId)) {
+            String next = existing.isEmpty() ? taskId : existing + "," + taskId;
+            prefs.edit().putString("fired_ids", next).apply();
         }
     }
 
