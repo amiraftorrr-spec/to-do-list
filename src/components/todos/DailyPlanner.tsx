@@ -32,26 +32,27 @@ export function DailyPlanner() {
   const tomorrowTasks = tasks.filter((t) => t.dueDate === tomorrowStr).filter(filterTask);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Hero Planner Banner: Tomorrow Intention */}
-      <div className="rounded-2xl border border-indigo-200 dark:border-indigo-500/20 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 dark:from-indigo-950/30 dark:via-slate-900/40 dark:to-slate-900 p-5 sm:p-6 shadow-xs">
+    <div className="space-y-6 max-w-4xl mx-auto fp-fade-in">
+      {/* Hero Planner Surface: Tomorrow Intention */}
+      <div className="fp-surface rounded-[20px] p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold mb-1.5" style={{ color: 'var(--fp-primary)' }}>
               <CalendarDays className="w-3.5 h-3.5" />
               <span>{t.tomorrowBlueprint}</span>
             </div>
-            <h3 className="text-lg font-serif font-medium text-slate-900 dark:text-slate-100">
+            <h3 className="text-lg font-bold text-[var(--fp-text-primary)]">
               {t.tomorrowHeadline}
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xl">
+            <p className="text-xs text-[var(--fp-text-muted)] mt-1 max-w-xl">
               {t.tomorrowDesc}
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => openCreateModal(tomorrowStr)}
-            className="self-start sm:self-center shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer shadow-sm shadow-indigo-600/30 active:scale-95 transition-all"
+            className="fp-btn-primary self-start sm:self-center shrink-0 flex items-center gap-2 px-4 py-2 text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{t.planForTomorrowBtn}</span>
@@ -59,17 +60,17 @@ export function DailyPlanner() {
         </div>
 
         {/* Tomorrow Tasks Preview */}
-        <div className="mt-5 space-y-2">
+        <div className="mt-5">
           {tomorrowTasks.length === 0 ? (
-            <div className="py-4 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-              <p className="text-xs text-slate-400">
+            <div className="py-5 text-center border border-dashed border-[var(--fp-border)] rounded-[16px]">
+              <p className="text-xs text-[var(--fp-text-muted)]">
                 {t.noTasksTomorrow}
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="rounded-[16px] border border-[var(--fp-divider)] divide-y divide-[var(--fp-divider)] overflow-hidden">
               {tomorrowTasks.map((task) => (
-                <TaskItem key={task.id} task={task} />
+                <TaskItem key={task.id} task={task} grouped />
               ))}
             </div>
           )}

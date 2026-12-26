@@ -93,52 +93,63 @@ export function SaturdayReviewModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/45"
+      onClick={() => {
+        dismissSaturdayNotice();
+        setIsSaturdayReviewModalOpen(false);
+      }}
+    >
       <div
-        className="w-full max-w-2xl rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="fp-sheet w-full sm:max-w-2xl rounded-t-[24px] sm:rounded-[24px] overflow-hidden flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border)] bg-slate-50/70 dark:bg-slate-900/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--fp-divider)]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <div
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center"
+              style={{ backgroundColor: 'var(--fp-primary-soft)', color: 'var(--fp-primary)' }}
+            >
               <Award className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-sm font-bold text-[var(--fp-text-primary)]">
                   {t.satReviewTitle}
                 </h2>
                 {isSaturdayToday && (
-                  <span className="text-xs text-indigo-400 font-mono">
+                  <span className="text-xs font-mono" style={{ color: 'var(--fp-primary)' }}>
                     {t.satMorningLabel}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[var(--fp-text-muted)]">
                 {t.retrospectiveFor(weekLabel)}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1">
-            <div className="flex bg-slate-200/60 dark:bg-slate-800 p-0.5 rounded-lg text-xs mr-2">
+            <div className="flex bg-[var(--fp-surface-subtle)] p-0.5 rounded-[10px] text-xs me-2">
               <button
+                type="button"
                 onClick={() => setActiveTab('current')}
-                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 rounded-[8px] font-medium cursor-pointer transition-colors ${
                   activeTab === 'current'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'bg-[var(--fp-surface)] text-[var(--fp-text-primary)] shadow-2xs'
+                    : 'text-[var(--fp-text-muted)]'
                 }`}
               >
                 {t.weeklyScoreTab}
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('history')}
-                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-[8px] font-medium cursor-pointer transition-colors flex items-center gap-1 ${
                   activeTab === 'history'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'bg-[var(--fp-surface)] text-[var(--fp-text-primary)] shadow-2xs'
+                    : 'text-[var(--fp-text-muted)]'
                 }`}
               >
                 <History className="w-3 h-3" />
@@ -147,11 +158,12 @@ export function SaturdayReviewModal() {
             </div>
 
             <button
+              type="button"
               onClick={() => {
                 dismissSaturdayNotice();
                 setIsSaturdayReviewModalOpen(false);
               }}
-              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="p-1.5 rounded-[10px] text-[var(--fp-text-muted)] hover:text-[var(--fp-text-primary)] hover:bg-[var(--fp-surface-subtle)] cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -405,27 +417,29 @@ export function SaturdayReviewModal() {
         )}
 
         {/* Modal Footer */}
-        <div className="p-4 border-t border-[var(--color-border)] bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between">
-          <p className="text-[11px] text-slate-400">
+        <div className="p-4 border-t border-[var(--fp-divider)] flex items-center justify-between">
+          <p className="text-[11px] text-[var(--fp-text-muted)]">
             {t.reviewsSavedLocally}
           </p>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => {
                 dismissSaturdayNotice();
                 setIsSaturdayReviewModalOpen(false);
               }}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-[12px] text-xs font-medium text-[var(--fp-text-secondary)] hover:bg-[var(--fp-surface-subtle)] cursor-pointer transition-colors"
             >
               {t.dismissBtn}
             </button>
 
             {activeTab === 'current' && (
               <button
+                type="button"
                 onClick={handleSaveReview}
                 disabled={isSaved}
-                className="px-4 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/30 cursor-pointer active:scale-95 transition-all flex items-center gap-1.5"
+                className="fp-btn-primary px-4 py-1.5 text-xs font-semibold cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
               >
                 <span>{isSaved ? t.savedDone : t.saveReviewBtn}</span>
                 {!isSaved && <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />}

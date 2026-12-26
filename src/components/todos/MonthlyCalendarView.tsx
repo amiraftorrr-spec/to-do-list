@@ -53,15 +53,18 @@ export function MonthlyCalendarView() {
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       {/* Calendar Navigation Card */}
-      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-[var(--color-card)] p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="fp-surface rounded-[20px] p-4 sm:p-5 space-y-4">
         {/* Month Header & Controls */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center"
+              style={{ backgroundColor: 'var(--fp-primary-soft)', color: 'var(--fp-primary)' }}
+            >
               <CalendarIcon className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm sm:text-base font-bold text-[var(--fp-text-primary)]">
                 {monthData.title}
               </h3>
             </div>
@@ -69,22 +72,25 @@ export function MonthlyCalendarView() {
 
           <div className="flex items-center gap-1.5">
             <button
+              type="button"
               onClick={handleGoToday}
-              className="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer border border-slate-200 dark:border-slate-800"
+              className="px-2.5 py-1 text-xs font-medium rounded-[10px] text-[var(--fp-text-secondary)] hover:bg-[var(--fp-surface-subtle)] transition-colors cursor-pointer border border-[var(--fp-border)]"
             >
               {t.today}
             </button>
             <div className="flex items-center">
               <button
+                type="button"
                 onClick={isRtl ? handleNextMonth : handlePrevMonth}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-[10px] text-[var(--fp-text-muted)] hover:text-[var(--fp-text-primary)] hover:bg-[var(--fp-surface-subtle)] transition-colors cursor-pointer"
                 aria-label="Previous month"
               >
                 <ChevronRight className="w-4 h-4 rtl:rotate-180" />
               </button>
               <button
+                type="button"
                 onClick={isRtl ? handlePrevMonth : handleNextMonth}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-[10px] text-[var(--fp-text-muted)] hover:text-[var(--fp-text-primary)] hover:bg-[var(--fp-surface-subtle)] transition-colors cursor-pointer"
                 aria-label="Next month"
               >
                 <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
@@ -94,7 +100,7 @@ export function MonthlyCalendarView() {
         </div>
 
         {/* Days of Week Header */}
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400 dark:text-slate-500 pb-1 border-b border-slate-100 dark:border-slate-800/60">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[var(--fp-text-muted)] pb-1 border-b border-[var(--fp-divider)]">
           {monthData.weekdays.map((w, idx) => (
             <div key={idx} className="py-1">
               {w}
@@ -117,29 +123,39 @@ export function MonthlyCalendarView() {
 
             return (
               <button
+                type="button"
                 key={day.dateStr}
                 onClick={() => {
                   triggerHaptic('selection');
                   setSelectedDateStr(day.dateStr);
                 }}
-                className={`group relative h-10 sm:h-12 rounded-xl flex flex-col items-center justify-center text-xs font-medium transition-all cursor-pointer ${
+                className="group relative h-10 sm:h-12 rounded-[12px] flex flex-col items-center justify-center text-xs font-medium transition-all cursor-pointer hover:bg-[var(--fp-surface-subtle)]"
+                style={
                   isSelected
-                    ? 'bg-indigo-600 text-white font-bold shadow-sm shadow-indigo-600/30'
+                    ? {
+                        backgroundColor: 'var(--fp-primary)',
+                        color: 'var(--fp-primary-fg)',
+                        fontWeight: 700,
+                      }
                     : isToday
-                    ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-500/30'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                }`}
+                    ? {
+                        backgroundColor: 'var(--fp-primary-soft)',
+                        color: 'var(--fp-primary)',
+                        fontWeight: 700,
+                      }
+                    : {
+                        color: 'var(--fp-text-secondary)',
+                      }
+                }
               >
                 <span>{day.dayNumber}</span>
 
-                {/* Dot for scheduled tasks */}
                 {taskCount > 0 && (
                   <span
-                    className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                      isSelected
-                        ? 'bg-white'
-                        : 'bg-indigo-500 dark:bg-indigo-400'
-                    }`}
+                    className="w-1.5 h-1.5 rounded-full mt-0.5"
+                    style={{
+                      backgroundColor: isSelected ? 'var(--fp-primary-fg)' : 'var(--fp-peach)',
+                    }}
                   />
                 )}
               </button>
@@ -149,20 +165,21 @@ export function MonthlyCalendarView() {
       </div>
 
       {/* Selected Day Agenda Section */}
-      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-[var(--color-card)] p-4 sm:p-5 shadow-xs space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/60">
+      <div className="fp-surface rounded-[20px] p-4 sm:p-5 space-y-4">
+        <div className="flex items-center justify-between pb-2.5 border-b border-[var(--fp-divider)]">
           <div>
-            <h4 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+            <h4 className="text-xs font-bold text-[var(--fp-text-primary)]">
               {formatDisplayDate(selectedDateStr, lang)}
             </h4>
-            <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+            <p className="text-[11px] text-[var(--fp-text-muted)] font-mono mt-0.5">
               {t.taskCountLabel(selectedDayTasks.length)}
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => openCreateModal(selectedDateStr)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer transition-all shadow-sm shadow-indigo-600/30 active:scale-95"
+            className="fp-btn-primary flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t.planForThisDay}</span>
@@ -171,21 +188,23 @@ export function MonthlyCalendarView() {
 
         {/* Tasks list */}
         {selectedDayTasks.length === 0 ? (
-          <div className="py-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-2">
-            <p className="text-xs text-slate-400">
+          <div className="py-8 text-center border border-dashed border-[var(--fp-border)] rounded-[14px] space-y-2">
+            <p className="text-xs text-[var(--fp-text-muted)]">
               {t.noTasksOnSelectedDay}
             </p>
             <button
+              type="button"
               onClick={() => openCreateModal(selectedDateStr)}
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold hover:underline cursor-pointer"
+              style={{ color: 'var(--fp-primary)' }}
             >
               + {t.planForThisDay}
             </button>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="rounded-[16px] border border-[var(--fp-divider)] divide-y divide-[var(--fp-divider)] overflow-hidden">
             {selectedDayTasks.map((task) => (
-              <TaskItem key={task.id} task={task} />
+              <TaskItem key={task.id} task={task} grouped />
             ))}
           </div>
         )}

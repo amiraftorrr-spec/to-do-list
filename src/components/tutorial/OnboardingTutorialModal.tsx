@@ -60,24 +60,28 @@ export function OnboardingTutorialModal() {
   const isRtl = lang === 'fa';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/45"
+      onClick={completeTutorial}
+    >
       <div
-        className="w-full max-w-md rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col p-6 space-y-6"
+        className="fp-sheet w-full sm:max-w-md rounded-t-[24px] sm:rounded-[24px] overflow-hidden flex flex-col p-6 space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-serif font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-bold text-[var(--fp-text-primary)]">
               {t.tutorialTitle}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-[var(--fp-text-muted)] mt-0.5">
               {t.tutorialSubtitle}
             </p>
           </div>
           <button
+            type="button"
             onClick={completeTutorial}
-            className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            className="p-1.5 rounded-[10px] text-[var(--fp-text-muted)] hover:text-[var(--fp-text-primary)] hover:bg-[var(--fp-surface-subtle)] cursor-pointer transition-colors"
             title={t.tutorialSkip}
           >
             <X className="w-4 h-4" />
@@ -85,33 +89,36 @@ export function OnboardingTutorialModal() {
         </div>
 
         {/* Step Content */}
-        <div className="py-4 space-y-4 text-center sm:text-start">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+        <div className="py-2 space-y-4 text-center sm:text-start">
+          <div
+            className="w-11 h-11 rounded-[14px] flex items-center justify-center mx-auto sm:mx-0"
+            style={{ backgroundColor: 'var(--fp-primary-soft)', color: 'var(--fp-primary)' }}
+          >
             <IconComponent className="w-5 h-5" />
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-bold text-[var(--fp-text-primary)]">
               {current.title}
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-[var(--fp-text-secondary)] leading-relaxed">
               {current.desc}
             </p>
           </div>
         </div>
 
         {/* Indicator dots & navigation */}
-        <div className="pt-2 border-t border-[var(--color-border)] flex items-center justify-between">
+        <div className="pt-3 border-t border-[var(--fp-divider)] flex items-center justify-between">
           {/* Step dots */}
           <div className="flex items-center gap-1.5">
             {steps.map((_, i) => (
               <span
                 key={i}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === step
-                    ? 'w-6 bg-indigo-600 dark:bg-indigo-500'
-                    : 'w-1.5 bg-slate-300 dark:bg-slate-700'
-                }`}
+                className="h-1.5 rounded-full transition-all duration-300"
+                style={{
+                  width: i === step ? '24px' : '6px',
+                  backgroundColor: i === step ? 'var(--fp-primary)' : 'var(--fp-border)',
+                }}
               />
             ))}
           </div>
@@ -120,8 +127,9 @@ export function OnboardingTutorialModal() {
           <div className="flex items-center gap-2">
             {step > 0 && (
               <button
+                type="button"
                 onClick={handlePrev}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-1"
+                className="px-3 py-1.5 rounded-[12px] text-xs font-medium text-[var(--fp-text-secondary)] hover:bg-[var(--fp-surface-subtle)] cursor-pointer flex items-center gap-1 transition-colors"
               >
                 {isRtl ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
                 <span>{t.tutorialPrev}</span>
@@ -129,8 +137,9 @@ export function OnboardingTutorialModal() {
             )}
 
             <button
+              type="button"
               onClick={handleNext}
-              className="px-4 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/30 cursor-pointer active:scale-95 transition-all flex items-center gap-1.5"
+              className="fp-btn-primary px-4 py-1.5 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <span>{isLast ? t.tutorialStart : t.tutorialNext}</span>
               {!isLast && (
